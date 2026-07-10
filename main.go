@@ -13,7 +13,7 @@ import (
 )
 
 // Version of the program
-const Version = "v1.0.20"
+const Version = "v1.0.21"
 
 func main() {
 	fmt.Println("Program Version:", Version)
@@ -23,6 +23,11 @@ func main() {
 			// Numeric: Allows only positive numeric values (e.g., "123", "456")
 			num, err := strconv.Atoi(val)
 			return err == nil && num >= 0
+		},
+		"Integer": func(val string) bool {
+			// Integer: Allows any integer value including negative (e.g., "-1", "123")
+			_, err := strconv.Atoi(val)
+			return err == nil
 		},
 		"Floating": func(val string) bool {
 			// Floating: Allows only positive floating-point values (e.g., "3.14", "0.005")
@@ -87,6 +92,7 @@ func main() {
 		"bEnableAimAssistPad":                  "ENABLE_AIM_ASSIST_PAD",
 		"bEnableAimAssistKeyboard":             "ENABLE_AIM_ASSIST_KEYBOARD",
 		"DropItemMaxNum":                       "DROP_ITEM_MAX_NUM",
+		"PhysicsActiveDropItemMaxNum":          "PHYSICS_ACTIVE_DROP_ITEM_MAX_NUM",
 		"DropItemMaxNum_UNKO":                  "DROP_ITEM_MAX_NUM_UNKO",
 		"BaseCampMaxNum":                       "BASE_CAMP_MAX_NUM",
 		"BaseCampWorkerMaxNum":                 "BASE_CAMP_WORKER_MAX_NUM",
@@ -102,6 +108,7 @@ func main() {
 		"bCanPickupOtherGuildDeathPenaltyDrop": "CAN_PICKUP_OTHER_GUILD_DEATH_PENALTY_DROP",
 		"bEnableNonLoginPenalty":               "ENABLE_NON_LOGIN_PENALTY",
 		"bEnableFastTravel":                    "ENABLE_FAST_TRAVEL",
+		"bEnableFastTravelOnlyBaseCamp":        "ENABLE_FAST_TRAVEL_ONLY_BASE_CAMP",
 		"bIsStartLocationSelectByMap":          "IS_START_LOCATION_SELECT_BY_MAP",
 		"bExistPlayerAfterLogout":              "EXIST_PLAYER_AFTER_LOGOUT",
 		"bEnableDefenseOtherGuildPlayer":       "ENABLE_DEFENSE_OTHER_GUILD_PLAYER",
@@ -111,6 +118,7 @@ func main() {
 		"ServerDescription":                    "SERVER_DESCRIPTION",
 		"ServerPassword":                       "SERVER_PASSWORD",
 		"AdminPassword":                        "ADMIN_PASSWORD",
+		"bAllowClientMod":                      "ALLOW_CLIENT_MOD",
 		"PublicPort":                           "SERVER_PORT",
 		"RCONPort":                             "RCON_PORT",
 		"RCONEnabled":                          "RCON_ENABLE",
@@ -122,6 +130,7 @@ func main() {
 		"RESTAPIPort":                          "REST_API_PORT",
 		"bIsUseBackupSaveData":                 "USE_BACKUP_SAVE_DATA",
 		"LogFormatType":                        "LOG_FORMAT_TYPE",
+		"bIsShowJoinLeftMessage":               "SHOW_JOIN_LEFT_MESSAGE",
 		"SupplyDropSpan":                       "SUPPLY_DROP_SPAN",
 		"ChatPostLimitPerMinute":               "CHAT_POST_LIMIT",
 		"bInvisibleOtherGuildBaseCampAreaFX":   "INVISIBLE_OTHER_GUILD_BASE",	
@@ -131,6 +140,7 @@ func main() {
 		"BuildObjectHpRate":                    "BUILD_OBJECT_HP_RATE",
 		"bHardcore":                            "HARDCORE",
 		"bPalLost":                             "PAL_LOST",
+		"bCharacterRecreateInHardcore":         "CHARACTER_RECREATE_IN_HARDCORE",
 		"bBuildAreaLimit":                      "BUILD_AREA_LIMIT",
 		"ItemWeightRate":                       "ITEM_WEIGHT_RATE",
 		"EnablePredatorBossPal":                "ENABLE_PREDATOR_BOSS_PAL",
@@ -142,6 +152,32 @@ func main() {
 		"CrossplayPlatforms":					"CROSSPLAY_PLATFORMS",
 		"EquipmentDurabilityDamageRate":        "EQUIPMENT_DURABILITY_DAMAGE_RATE",
 		"ItemContainerForceMarkDirtyInterval":  "ITEM_CONTAINER_FORCE_MARK_DIRTY_INTERVAL",
+		"PlayerDataPalStorageUpdateCheckTickInterval": "PLAYER_DATA_PAL_STORAGE_UPDATE_CHECK_TICK_INTERVAL",
+		"ItemCorruptionMultiplier":             "ITEM_CORRUPTION_MULTIPLIER",
+		"MonsterFarmActionSpeedRate":           "MONSTER_FARM_ACTION_SPEED_RATE",
+		"DenyTechnologyList":                   "DENY_TECHNOLOGY_LIST",
+		"GuildRejoinCooldownMinutes":           "GUILD_REJOIN_COOLDOWN_MINUTES",
+		"AutoTransferMasterCheckIntervalSeconds": "AUTO_TRANSFER_MASTER_CHECK_INTERVAL_SECONDS",
+		"AutoTransferMasterThresholdDays":      "AUTO_TRANSFER_MASTER_THRESHOLD_DAYS",
+		"MaxGuildsPerFrame":                    "MAX_GUILDS_PER_FRAME",
+		"BlockRespawnTime":                     "BLOCK_RESPAWN_TIME",
+		"RespawnPenaltyDurationThreshold":      "RESPAWN_PENALTY_DURATION_THRESHOLD",
+		"RespawnPenaltyTimeScale":              "RESPAWN_PENALTY_TIME_SCALE",
+		"bDisplayPvPItemNumOnWorldMap_BaseCamp": "DISPLAY_PVP_ITEM_NUM_ON_WORLD_MAP_BASE_CAMP",
+		"bDisplayPvPItemNumOnWorldMap_Player":  "DISPLAY_PVP_ITEM_NUM_ON_WORLD_MAP_PLAYER",
+		"AdditionalDropItemWhenPlayerKillingInPvPMode": "ADDITIONAL_DROP_ITEM_WHEN_PLAYER_KILLING_IN_PVP_MODE",
+		"AdditionalDropItemNumWhenPlayerKillingInPvPMode": "ADDITIONAL_DROP_ITEM_NUM_WHEN_PLAYER_KILLING_IN_PVP_MODE",
+		"bAdditionalDropItemWhenPlayerKillingInPvPMode": "ENABLE_ADDITIONAL_DROP_ITEM_WHEN_PLAYER_KILLING_IN_PVP_MODE",
+		"bEnableVoiceChat":                     "ENABLE_VOICE_CHAT",
+		"VoiceChatMaxVolumeDistance":           "VOICE_CHAT_MAX_VOLUME_DISTANCE",
+		"VoiceChatZeroVolumeDistance":          "VOICE_CHAT_ZERO_VOLUME_DISTANCE",
+		"bAllowEnhanceStat_Health":             "ALLOW_ENHANCE_STAT_HEALTH",
+		"bAllowEnhanceStat_Attack":             "ALLOW_ENHANCE_STAT_ATTACK",
+		"bAllowEnhanceStat_Stamina":            "ALLOW_ENHANCE_STAT_STAMINA",
+		"bAllowEnhanceStat_Weight":             "ALLOW_ENHANCE_STAT_WEIGHT",
+		"bAllowEnhanceStat_WorkSpeed":          "ALLOW_ENHANCE_STAT_WORK_SPEED",
+		"bEnableBuildingPlayerUIdDisplay":      "ENABLE_BUILDING_PLAYER_UID_DISPLAY",
+		"BuildingNameDisplayCacheTTLSeconds":   "BUILDING_NAME_DISPLAY_CACHE_TTL_SECONDS",
 		// Add other environment variables and corresponding INI keys here
 	}
 
@@ -182,6 +218,7 @@ func main() {
 		"bEnableAimAssistPad":                  "TrueFalse", //bEnableAimAssistPad=True,
 		"bEnableAimAssistKeyboard":             "TrueFalse", //bEnableAimAssistKeyboard=False,
 		"DropItemMaxNum":                       "Numeric",   //DropItemMaxNum=3000,
+		"PhysicsActiveDropItemMaxNum":          "Integer",   //PhysicsActiveDropItemMaxNum=-1,
 		"DropItemMaxNum_UNKO":                  "Numeric",   //DropItemMaxNum_UNKO=100,
 		"BaseCampMaxNum":                       "Numeric",   //BaseCampMaxNum=128,
 		"BaseCampWorkerMaxNum":                 "Numeric",   //BaseCampWorkerMaxNum=15,
@@ -197,6 +234,7 @@ func main() {
 		"bCanPickupOtherGuildDeathPenaltyDrop": "TrueFalse", //bCanPickupOtherGuildDeathPenaltyDrop=False,
 		"bEnableNonLoginPenalty":               "TrueFalse", //bEnableNonLoginPenalty=True,
 		"bEnableFastTravel":                    "TrueFalse", //bEnableFastTravel=True,
+		"bEnableFastTravelOnlyBaseCamp":        "TrueFalse", //bEnableFastTravelOnlyBaseCamp=False,
 		"bIsStartLocationSelectByMap":          "TrueFalse", //bIsStartLocationSelectByMap=True,
 		"bExistPlayerAfterLogout":              "TrueFalse", //bExistPlayerAfterLogout=False,
 		"bEnableDefenseOtherGuildPlayer":       "TrueFalse", //bEnableDefenseOtherGuildPlayer=False,
@@ -206,6 +244,7 @@ func main() {
 		"ServerDescription":                    "String",    //ServerDescription="",
 		"ServerPassword":                       "AlphaDash", //ServerPassword="",
 		"AdminPassword":                        "AlphaDash", //AdminPassword="",
+		"bAllowClientMod":                      "TrueFalse", //bAllowClientMod=True,
 		"PublicIP":                             "String",    //PublicIP="",
 		"PublicPort":                           "Numeric",   //PublicPort=8211,
 		"RCONPort":                             "Numeric",   //RCONPort=25575,
@@ -218,6 +257,7 @@ func main() {
 		"RESTAPIPort":                          "Numeric",   //RESTAPIPort=8212
 		"bIsUseBackupSaveData":                 "TrueFalse", //bIsUseBackupSaveData=True
 		"LogFormatType":                        "String",    //LogFormatType=Text
+		"bIsShowJoinLeftMessage":               "TrueFalse", //bIsShowJoinLeftMessage=True,
 		"SupplyDropSpan":                       "Numeric",   //SupplyDropSpan=180
 		"ChatPostLimitPerMinute":               "Numeric",   //ChatPostLimitPerMinute=10	
 		"bInvisibleOtherGuildBaseCampAreaFX":   "TrueFalse", //bInvisibleOtherGuildBaseCampAreaFX=False,		
@@ -227,6 +267,7 @@ func main() {
 		"BuildObjectHpRate":                    "Floating",  //BuildObjectHpRate=1.000000,
 		"bHardcore":                         	"TrueFalse", //bHardcore=False,
 		"bPalLost":                         	"TrueFalse", //bPalLost=False,
+		"bCharacterRecreateInHardcore":         "TrueFalse", //bCharacterRecreateInHardcore=False,
 		"bBuildAreaLimit":                      "TrueFalse", //bBuildAreaLimit=False,
 		"ItemWeightRate":                       "Floating",  //ItemWeightRate=1.000000,
 		"EnablePredatorBossPal":                "TrueFalse", //EnablePredatorBossPal=True,
@@ -238,6 +279,32 @@ func main() {
 		"CrossplayPlatforms":					"String",	 //CrossplayPlatforms=(Steam,Xbox,PS5,Mac),
 		"EquipmentDurabilityDamageRate":        "Floating",  //EquipmentDurabilityDamageRate=1.000000,
 		"ItemContainerForceMarkDirtyInterval":  "Floating",  //ItemContainerForceMarkDirtyInterval=1.000000,
+		"PlayerDataPalStorageUpdateCheckTickInterval": "Floating", //PlayerDataPalStorageUpdateCheckTickInterval=1.000000,
+		"ItemCorruptionMultiplier":             "Floating",  //ItemCorruptionMultiplier=1.000000,
+		"MonsterFarmActionSpeedRate":           "Floating",  //MonsterFarmActionSpeedRate=1.000000,
+		"DenyTechnologyList":                   "String",    //DenyTechnologyList=,
+		"GuildRejoinCooldownMinutes":           "Numeric",   //GuildRejoinCooldownMinutes=0,
+		"AutoTransferMasterCheckIntervalSeconds": "Floating", //AutoTransferMasterCheckIntervalSeconds=3600.000000,
+		"AutoTransferMasterThresholdDays":      "Numeric",   //AutoTransferMasterThresholdDays=14,
+		"MaxGuildsPerFrame":                    "Numeric",   //MaxGuildsPerFrame=10,
+		"BlockRespawnTime":                     "Floating",  //BlockRespawnTime=5.000000,
+		"RespawnPenaltyDurationThreshold":      "Floating",  //RespawnPenaltyDurationThreshold=0.000000,
+		"RespawnPenaltyTimeScale":              "Floating",  //RespawnPenaltyTimeScale=2.000000,
+		"bDisplayPvPItemNumOnWorldMap_BaseCamp": "TrueFalse", //bDisplayPvPItemNumOnWorldMap_BaseCamp=False,
+		"bDisplayPvPItemNumOnWorldMap_Player":  "TrueFalse", //bDisplayPvPItemNumOnWorldMap_Player=False,
+		"AdditionalDropItemWhenPlayerKillingInPvPMode": "String", //AdditionalDropItemWhenPlayerKillingInPvPMode="PlayerDropItem",
+		"AdditionalDropItemNumWhenPlayerKillingInPvPMode": "Numeric", //AdditionalDropItemNumWhenPlayerKillingInPvPMode=1,
+		"bAdditionalDropItemWhenPlayerKillingInPvPMode": "TrueFalse", //bAdditionalDropItemWhenPlayerKillingInPvPMode=False,
+		"bEnableVoiceChat":                     "TrueFalse", //bEnableVoiceChat=False,
+		"VoiceChatMaxVolumeDistance":           "Floating",  //VoiceChatMaxVolumeDistance=3000.000000,
+		"VoiceChatZeroVolumeDistance":          "Floating",  //VoiceChatZeroVolumeDistance=15000.000000,
+		"bAllowEnhanceStat_Health":             "TrueFalse", //bAllowEnhanceStat_Health=True,
+		"bAllowEnhanceStat_Attack":             "TrueFalse", //bAllowEnhanceStat_Attack=True,
+		"bAllowEnhanceStat_Stamina":            "TrueFalse", //bAllowEnhanceStat_Stamina=True,
+		"bAllowEnhanceStat_Weight":             "TrueFalse", //bAllowEnhanceStat_Weight=True,
+		"bAllowEnhanceStat_WorkSpeed":          "TrueFalse", //bAllowEnhanceStat_WorkSpeed=True,
+		"bEnableBuildingPlayerUIdDisplay":      "TrueFalse", //bEnableBuildingPlayerUIdDisplay=False,
+		"BuildingNameDisplayCacheTTLSeconds":   "Numeric",   //BuildingNameDisplayCacheTTLSeconds=60,
 		// Add other keys as needed
 	}
 
@@ -249,6 +316,7 @@ func main() {
 		"ServerDescription": true,
 		"BanListURL":        true,
 		"PublicIP":          true,
+		"AdditionalDropItemWhenPlayerKillingInPvPMode": true,
 		// Add other keys as needed
 	}
 	// Determine the operating system
