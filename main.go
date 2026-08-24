@@ -13,7 +13,7 @@ import (
 )
 
 // Version of the program
-const Version = "v1.0.21"
+const Version = "v1.0.23"
 
 func main() {
 	fmt.Println("Program Version:", Version)
@@ -463,50 +463,126 @@ func setINIValue(content *[]byte, key, value string, addQuotes bool) {
 		return
 	}
 
-	// Line 340-364 is chatgpt generated but seems to work just fine
-	var endPos int
-	// normal case, key=value,
-	endPos_1 := strings.Index(contentStr[pos:], ",")
-	// Edge case as the last key has no ending ,
-	endPos_2 := strings.Index(contentStr[pos:], ")")
-
-	// Check if both endPos_1 and endPos_2 are -1, indicating neither comma nor closing parenthesis was found
-	if endPos_1 == -1 && endPos_2 == -1 {
-		// Set endPos to the end of the string
-		endPos = len(contentStr)
-	} else {
-		// If either endPos_1 or endPos_2 is -1, replace it with a large value
-		if endPos_1 == -1 {
-			endPos_1 = len(contentStr) + 1
-		}
-		if endPos_2 == -1 {
-			endPos_2 = len(contentStr) + 1
-		}
-
-		// Choose the minimum of endPos_1 and endPos_2
-		if endPos_1 <= endPos_2 {
-			endPos = endPos_1
-		} else {
-			endPos = endPos_2
-		}
-	}
-
 	// If addQuotes is true and the key requires quotes, add quotes around the value
 	if addQuotes {
 		value = fmt.Sprintf(`"%s"`, value)
 	}
 
-	// Calculate the positions in the byte slice
+	// Replace from after '=' up to (not including) the next real field delimiter.
 	start := pos + len(searchStr)
-	end := pos + endPos
-
-	// Ensure the end position is within the slice bounds
+	end := valueEndIndex(contentStr, start)
 	if end > len(*content) {
 		end = len(*content)
 	}
 
 	// Update the content slice in place
 	*content = append((*content)[:start], append([]byte(value), (*content)[end:]...)...)
+}
+
+// valueEndIndex returns the index of the delimiter that ends the OptionSettings
+// value starting at start (the byte after '='). The delimiter itself (',' or the
+// closing ')' of OptionSettings) is not included.
+//
+// Palworld values are comma-separated inside OptionSettings=(...), but quoted
+// strings and tuples may contain ',' or ')' that are not field boundaries.
+// A comma ends the value only when it is outside quotes and is followed by a
+// key assignment (Identifier=). A ')' ends the value only when it is outside
+// quotes, is not closing a nested tuple, and no later Identifier= field exists
+// (true end of OptionSettings). Leftover junk from older truncated writes is
+// therefore included in the replaced span so the next run can repair it.
+func valueEndIndex(s string, start int) int {
+	inQuotes := false
+	depth := 0
+	for i := start; i < len(s); i++ {
+		c := s[i]
+		if c == '"' {
+			if !inQuotes {
+				inQuotes = true
+				continue
+			}
+			// Closing quote of a quoted value. Leftover junk from older
+			// truncated writes may follow (unmatched quotes and parens);
+			// skip it so the next real field boundary is the delimiter.
+			return quotedValueDelimiter(s, i+1)
+		}
+		if inQuotes {
+			continue
+		}
+		switch c {
+		case '(':
+			depth++
+		case ')':
+			if depth > 0 {
+				depth--
+				continue
+			}
+			// Looks like the OptionSettings closer. If another field still
+			// follows, this ')' is leftover corruption — keep scanning.
+			if hasLaterFieldBoundary(s, i+1) {
+				continue
+			}
+			return i
+		case ',':
+			if depth == 0 && isFieldKeyEquals(s, i+1) {
+				return i
+			}
+		}
+	}
+	return len(s)
+}
+
+// quotedValueDelimiter returns the delimiter after a quoted OptionSettings
+// value. The next ",Identifier=" is preferred so leftover corruption between
+// this value and the next key is included in the replaced span. If this is
+// the last field, the last ')' is the OptionSettings closer.
+func quotedValueDelimiter(s string, i int) int {
+	for j := i; j < len(s); j++ {
+		if s[j] == ',' && isFieldKeyEquals(s, j+1) {
+			return j
+		}
+	}
+	last := -1
+	for j := i; j < len(s); j++ {
+		if s[j] == ')' {
+			last = j
+		}
+	}
+	if last >= 0 {
+		return last
+	}
+	return len(s)
+}
+
+func isIdentStart(c byte) bool {
+	return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'
+}
+
+func isIdentCont(c byte) bool {
+	return isIdentStart(c) || (c >= '0' && c <= '9')
+}
+
+// isFieldKeyEquals reports whether s[i:] starts with Identifier=.
+func isFieldKeyEquals(s string, i int) bool {
+	if i >= len(s) || !isIdentStart(s[i]) {
+		return false
+	}
+	i++
+	for i < len(s) && isIdentCont(s[i]) {
+		i++
+	}
+	return i < len(s) && s[i] == '='
+}
+
+// hasLaterFieldBoundary reports whether a real ",Identifier=" field appears at
+// or after start. Quote tracking is intentionally skipped: leftover junk from
+// truncated writes often has unmatched quotes that would hide the next key.
+func hasLaterFieldBoundary(s string, start int) bool {
+	for i := start; i < len(s); i++ {
+		if s[i] == ',' && isFieldKeyEquals(s, i+1) {
+			return true
+		}
+	}
+	return false
 }
 
 // copyFile copies a file from src to dst
