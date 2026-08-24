@@ -496,8 +496,14 @@ func valueEndIndex(s string, start int) int {
 	for i := start; i < len(s); i++ {
 		c := s[i]
 		if c == '"' {
-			inQuotes = !inQuotes
-			continue
+			if !inQuotes {
+				inQuotes = true
+				continue
+			}
+			// Closing quote of a quoted value. Leftover junk from older
+			// truncated writes may follow (unmatched quotes and parens);
+			// skip it so the next real field boundary is the delimiter.
+			return quotedValueDelimiter(s, i+1)
 		}
 		if inQuotes {
 			continue
@@ -525,6 +531,28 @@ func valueEndIndex(s string, start int) int {
 	return len(s)
 }
 
+// quotedValueDelimiter returns the delimiter after a quoted OptionSettings
+// value. The next ",Identifier=" is preferred so leftover corruption between
+// this value and the next key is included in the replaced span. If this is
+// the last field, the last ')' is the OptionSettings closer.
+func quotedValueDelimiter(s string, i int) int {
+	for j := i; j < len(s); j++ {
+		if s[j] == ',' && isFieldKeyEquals(s, j+1) {
+			return j
+		}
+	}
+	last := -1
+	for j := i; j < len(s); j++ {
+		if s[j] == ')' {
+			last = j
+		}
+	}
+	if last >= 0 {
+		return last
+	}
+	return len(s)
+}
+
 func isIdentStart(c byte) bool {
 	return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'
 }
@@ -545,20 +573,12 @@ func isFieldKeyEquals(s string, i int) bool {
 	return i < len(s) && s[i] == '='
 }
 
-// hasLaterFieldBoundary reports whether a real ",Identifier=" field starts at or
-// after start, ignoring text inside quotes.
+// hasLaterFieldBoundary reports whether a real ",Identifier=" field appears at
+// or after start. Quote tracking is intentionally skipped: leftover junk from
+// truncated writes often has unmatched quotes that would hide the next key.
 func hasLaterFieldBoundary(s string, start int) bool {
-	inQuotes := false
 	for i := start; i < len(s); i++ {
-		c := s[i]
-		if c == '"' {
-			inQuotes = !inQuotes
-			continue
-		}
-		if inQuotes {
-			continue
-		}
-		if c == ',' && isFieldKeyEquals(s, i+1) {
+		if s[i] == ',' && isFieldKeyEquals(s, i+1) {
 			return true
 		}
 	}

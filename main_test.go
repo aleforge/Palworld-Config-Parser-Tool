@@ -51,12 +51,15 @@ OptionSettings=(Difficulty=None,ServerName="` + name + `"` + leftover + leftover
 	setINIValue(&content, "ServerName", name, true)
 
 	got := string(content)
-	if strings.Count(got, leftover) != 0 {
+	if strings.Contains(got, `dx") Discord:`) {
 		t.Fatalf("leftover corruption still present:\n%s", got)
 	}
 	want := `"` + name + `"`
 	if raw := rawValue(got, "ServerName"); raw != want {
 		t.Fatalf("ServerName=%s, want %s\nfile:\n%s", raw, want, got)
+	}
+	if !strings.Contains(got, `ServerName="`+name+`",ServerDescription=`) {
+		t.Fatalf("ServerName was not followed by the next field:\n%s", got)
 	}
 	if raw := rawValue(got, "ServerDescription"); raw != `"Discord: ZvDHtkP3dx | Long-form RP based PvP"` {
 		t.Fatalf("ServerDescription was clobbered: %s", raw)
